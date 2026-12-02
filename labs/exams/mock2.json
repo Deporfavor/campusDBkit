@@ -1,0 +1,269 @@
+{
+ "exam": "campusdb-mock2",
+ "version": "2026-12",
+ "title": "CampusDB Mock exam 2 (covers Labs 3-4)",
+ "minutes": 45,
+ "marks_each": 1,
+ "questions": [
+  {
+   "n": 1,
+   "topic": "Least privilege",
+   "scenario": "A registry clerk must add new students and correct spelling mistakes in names, but must never delete a student.",
+   "question": "Which grant fits?",
+   "options": [
+    "GRANT SELECT, DELETE ON campusdb.students TO ...",
+    "GRANT INSERT ON campusdb.* TO ...",
+    "GRANT SELECT, INSERT, UPDATE ON campusdb.students TO ...",
+    "GRANT ALL ON campusdb.students TO ..."
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 2,
+   "topic": "Roles",
+   "scenario": "role_finance was granted to a new account. The user logs in and SELECT * FROM campusdb.fees; is denied.",
+   "question": "What is the most likely cause?",
+   "options": [
+    "The fees table is locked",
+    "The user needs the SUPER privilege",
+    "Roles only work for root",
+    "The role isn't active in the session; set it with SET DEFAULT ROLE (or SET ROLE)"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 3,
+   "topic": "Reading grants",
+   "scenario": "SHOW GRANTS FOR 'temp_staff'@'localhost'; shows only: GRANT USAGE ON *.* TO `temp_staff`@`localhost`.",
+   "question": "What can temp_staff do?",
+   "options": [
+    "Create other users",
+    "Everything on the server",
+    "Read every database",
+    "Log in, but not read or change any data"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 4,
+   "topic": "GRANT OPTION",
+   "scenario": "A DBA plans to run GRANT SELECT ON campusdb.lecturer_results TO 'dr_mensah'@'localhost' WITH GRANT OPTION.",
+   "question": "What extra risk does WITH GRANT OPTION add?",
+   "options": [
+    "The lecturer can pass that privilege on to other accounts",
+    "The lecturer can drop the view",
+    "The lecturer becomes root",
+    "None; it only affects logging"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 5,
+   "topic": "Column privileges",
+   "scenario": "The library system needs only student IDs and names from students, and must never see emails.",
+   "question": "Which statement gives exactly that without a view?",
+   "options": [
+    "GRANT USAGE ON campusdb.students TO 'library_app'@'localhost';",
+    "REVOKE SELECT (email) ON campusdb.students FROM PUBLIC;",
+    "GRANT SELECT (student_id, first_name, last_name) ON campusdb.students TO 'library_app'@'localhost';",
+    "GRANT SELECT ON campusdb.students TO 'library_app'@'localhost';"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 6,
+   "topic": "Views",
+   "scenario": "Dr Asante has SELECT on the view lecturer_results but no privilege on the enrolments table, yet the view returns data.",
+   "question": "Why does this work?",
+   "options": [
+    "Lecturers automatically get SELECT on all tables",
+    "The view runs with its definer's privileges (SQL SECURITY DEFINER, the default)",
+    "The view bypasses MySQL security",
+    "Views copy the data when they're created"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 7,
+   "topic": "Password policy",
+   "scenario": "With validate_password.policy = MEDIUM (length 8), the DBA tries CREATE USER ... IDENTIFIED BY 'Campus2026'; and it is rejected.",
+   "question": "Why?",
+   "options": [
+    "It has no uppercase letter",
+    "It has no number",
+    "It has no special character",
+    "It is too long"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 8,
+   "topic": "Password expiry",
+   "scenario": "Policy says finance staff must change their passwords every 90 days.",
+   "question": "Which statement enforces this for one account?",
+   "options": [
+    "SET GLOBAL max_connections = 90;",
+    "ALTER USER ... ACCOUNT LOCK;",
+    "ALTER USER ... PASSWORD EXPIRE INTERVAL 90 DAY;",
+    "ALTER USER ... FAILED_LOGIN_ATTEMPTS 90;"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 9,
+   "topic": "Account lifecycle",
+   "scenario": "A finance officer is suspended while an investigation runs. HR wants the account kept for the audit trail but unusable.",
+   "question": "What should the DBA do?",
+   "options": [
+    "DROP USER ...;",
+    "REVOKE USAGE ...",
+    "Change the officer's password and tell them the new one",
+    "ALTER USER ... ACCOUNT LOCK;"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 10,
+   "topic": "Error disclosure",
+   "scenario": "When you type a single quote into the results portal's search box, the page shows the full MySQL error, including part of the SQL statement.",
+   "question": "Why is this a security problem?",
+   "options": [
+    "It slows the server",
+    "It is not a problem if the site uses HTTPS",
+    "It uses up disk space",
+    "It shows attackers the query structure and hints that injection is possible; show users a generic message and log the details"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 11,
+   "topic": "SQL injection",
+   "scenario": "A login form builds its SQL by joining text together. An attacker types admin'-- (with a trailing space) as the username and anything as the password, and gets in.",
+   "question": "Why does this work?",
+   "options": [
+    "The -- turns the rest of the query, including the password check, into a comment",
+    "MySQL ignores passwords for admin accounts",
+    "The quote character encrypts the password",
+    "The password field is limited in length"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 12,
+   "topic": "Least privilege for apps",
+   "scenario": "The student portal connects as portal_app, which only has SELECT on one view. An attacker finds an injection flaw and tries ; DROP TABLE students;",
+   "question": "What is the most likely result?",
+   "options": [
+    "The table is dropped",
+    "The DROP fails, because portal_app has no DROP privilege, which limits the damage",
+    "The whole server shuts down",
+    "MySQL drops the view instead"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 13,
+   "topic": "Encryption in transit",
+   "scenario": "The DBA runs ALTER USER 'kofi_finance'@'localhost' REQUIRE SSL;",
+   "question": "What does this do?",
+   "options": [
+    "It creates a new certificate",
+    "It forces every account on the server to use TLS",
+    "It encrypts the fees table on disk",
+    "From now on this account can only connect over an encrypted (TLS) connection"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 14,
+   "topic": "Checking TLS",
+   "scenario": "A student wants to prove that their current MySQL session is encrypted.",
+   "question": "Which check proves it?",
+   "options": [
+    "SHOW SESSION STATUS LIKE 'Ssl_cipher'; returns a cipher name (or \\s shows 'Cipher in use')",
+    "SHOW DATABASES;",
+    "SELECT USER();",
+    "SELECT NOW();"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 15,
+   "topic": "Triggers",
+   "scenario": "An AFTER UPDATE trigger on fees inserts OLD.amount_ghs and NEW.amount_ghs into fees_audit.",
+   "question": "What is OLD.amount_ghs?",
+   "options": [
+    "The value in the row just before this UPDATE changed it",
+    "The value after the update",
+    "The first amount the student ever paid",
+    "The average of all amounts"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 16,
+   "topic": "Triggers",
+   "scenario": "The bursar wants a record every time a payment row is DELETED, including how much it was.",
+   "question": "Which trigger design is correct?",
+   "options": [
+    "BEFORE INSERT ON fees, using NEW.amount_ghs",
+    "AFTER DELETE ON fees, using OLD.amount_ghs",
+    "AFTER UPDATE ON students, using NEW.student_id",
+    "AFTER DELETE ON fees, using NEW.amount_ghs"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 17,
+   "topic": "Encrypted backups",
+   "scenario": "The DBA makes an encrypted backup with openssl enc -aes-256-cbc -pbkdf2 and is deciding where to keep the passphrase.",
+   "question": "What is the best practice?",
+   "options": [
+    "In the backup's file name",
+    "Emailed to the whole IT team",
+    "Separately from the backup, for example in a password manager or a sealed envelope in the safe, with a named custodian",
+    "In a text file next to the .enc backup"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 18,
+   "topic": "Hardening",
+   "scenario": "A security review finds an account 'root'@'%' on the campusdb server.",
+   "question": "What is the risk, and what is the fix?",
+   "options": [
+    "root can log in from any host on the network; remove it and keep root on localhost only",
+    "No risk; % only means 'any database'",
+    "It is the backup account and must stay",
+    "The account can't log in at all"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 19,
+   "topic": "Hardening",
+   "scenario": "An attacker who controls a database account tries SELECT ... INTO OUTFILE '/var/www/html/shell.php' to write a file onto the web server.",
+   "question": "Which control stops this?",
+   "options": [
+    "A larger max_connections",
+    "Don't give the FILE privilege, and restrict secure_file_priv to a safe folder (or NULL)",
+    "Use VARCHAR instead of TEXT",
+    "Turn on the general log"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 20,
+   "topic": "Logs and recovery",
+   "scenario": "The fees table was damaged at 14:20. Last night's full dump exists, and the DBA wants to recover every change up to 14:19.",
+   "question": "Which log makes this point-in-time recovery possible?",
+   "options": [
+    "Slow query log",
+    "Binary log",
+    "General query log",
+    "Error log"
+   ],
+   "fixed_order": false
+  }
+ ]
+}

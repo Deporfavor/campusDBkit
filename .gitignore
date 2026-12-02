@@ -1,0 +1,7 @@
+my-work/restore.sql
+my-work/restore.sql.gz
+*.pyc
+__pycache__/
+
+*.key.json
+exam-keys/

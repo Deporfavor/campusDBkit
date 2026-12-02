@@ -1,0 +1,269 @@
+{
+ "exam": "campusdb-mock1",
+ "version": "2026-12",
+ "title": "CampusDB Mock exam 1 (covers Labs 1-2)",
+ "minutes": 45,
+ "marks_each": 1,
+ "questions": [
+  {
+   "n": 1,
+   "topic": "Querying",
+   "scenario": "The registry needs the surnames of every BSc IT student, in alphabetical order.",
+   "question": "Which query is correct?",
+   "options": [
+    "SELECT last_name FROM students WHERE programme = 'BSc IT' ORDER BY last_name;",
+    "SELECT last_name FROM students ORDER BY programme;",
+    "SELECT last_name FROM students HAVING programme = 'BSc IT' ORDER BY last_name DESC;",
+    "SELECT * FROM students WHERE last_name = 'BSc IT';"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 2,
+   "topic": "Aggregates",
+   "scenario": "The Head of Department asks for the average score in each course.",
+   "question": "Which query gives one row per course?",
+   "options": [
+    "SELECT course_code, AVG(score) FROM enrolments GROUP BY course_code;",
+    "SELECT course_code, score FROM enrolments ORDER BY score;",
+    "SELECT course_code, AVG(score) FROM enrolments;",
+    "SELECT course_code, COUNT(score) FROM enrolments GROUP BY course_code;"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 3,
+   "topic": "HAVING vs WHERE",
+   "scenario": "Now the HOD only wants courses whose average score is above 60.",
+   "question": "Which clause should you add?",
+   "options": [
+    "ORDER BY AVG(score) > 60",
+    "HAVING AVG(score) > 60",
+    "LIMIT 60",
+    "WHERE AVG(score) > 60"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 4,
+   "topic": "Safe changes",
+   "scenario": "You must change Kojo Appiah's programme on the live server. A wrong UPDATE could change every student.",
+   "question": "What is the safest way to start?",
+   "options": [
+    "Turn off the foreign keys first",
+    "Run a SELECT with the exact same WHERE clause to see which rows will change, ideally inside START TRANSACTION",
+    "Run the UPDATE and check afterwards",
+    "Make a copy of the students table with a spreadsheet"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 5,
+   "topic": "Joins",
+   "scenario": "The registry wants a list of ALL students, including those who are not enrolled in any course yet, with their course codes where they have them.",
+   "question": "Which join is needed?",
+   "options": [
+    "INNER JOIN enrolments",
+    "CROSS JOIN enrolments",
+    "students LEFT JOIN enrolments",
+    "students RIGHT JOIN courses"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 6,
+   "topic": "Counting",
+   "scenario": "Finance asks: 'How many different students have made at least one payment?' Some students paid in several instalments.",
+   "question": "Which query answers this?",
+   "options": [
+    "SELECT COUNT(*) FROM fees;",
+    "SELECT MAX(payment_id) FROM fees;",
+    "SELECT SUM(student_id) FROM fees;",
+    "SELECT COUNT(DISTINCT student_id) FROM fees;"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 7,
+   "topic": "Constraints",
+   "scenario": "Inserting a new student with the email ama.m@campus.edu.gh fails, even though the student_id is new.",
+   "question": "Which constraint rejected it?",
+   "options": [
+    "PRIMARY KEY on student_id",
+    "UNIQUE on email",
+    "FOREIGN KEY on programme",
+    "CHECK on credits"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 8,
+   "topic": "Constraints",
+   "scenario": "INSERT INTO students (student_id, first_name, email) VALUES (10460, 'Abena', 'abena@campus.edu.gh'); fails.",
+   "question": "Why?",
+   "options": [
+    "last_name is NOT NULL and has no default value",
+    "The email isn't unique",
+    "student_id must be AUTO_INCREMENT",
+    "programme is a foreign key"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 9,
+   "topic": "AUTO_INCREMENT",
+   "scenario": "A clerk runs INSERT INTO fees (student_id, amount_ghs, paid_on) VALUES (10453, 850.00, '2026-11-02'); without giving payment_id.",
+   "question": "What happens to payment_id?",
+   "options": [
+    "The insert fails",
+    "It copies the student_id",
+    "It is stored as NULL",
+    "MySQL gives it the next number automatically"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 10,
+   "topic": "Deleting parent rows",
+   "scenario": "DELETE FROM students WHERE student_id = 10452; fails with ERROR 1451 (a foreign key constraint fails).",
+   "question": "Why?",
+   "options": [
+    "The students table is read-only",
+    "Student 10452 doesn't exist",
+    "Rows in enrolments (or fees) still point to student 10452, and the foreign key blocks deleting the parent row",
+    "DELETE needs a LIMIT clause"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 11,
+   "topic": "Data types",
+   "scenario": "The registry wants each student's phone number, such as 0241234567, stored exactly as written.",
+   "question": "Which data type should the column use?",
+   "options": [
+    "INT",
+    "DATE",
+    "VARCHAR(15)",
+    "DECIMAL(10,0)"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 12,
+   "topic": "Data types",
+   "scenario": "Audit wants every new student row to record automatically when it was created, without the clerk typing it.",
+   "question": "Which column definition does this?",
+   "options": [
+    "created_at VARCHAR(20)",
+    "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
+    "created_at INT AUTO_INCREMENT",
+    "created_at DATE NOT NULL"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 13,
+   "topic": "Normalisation",
+   "scenario": "A junior designer suggests storing the full course title in every enrolments row 'to save a join'. Later the title of NET402 changes.",
+   "question": "What problem does this design cause?",
+   "options": [
+    "The primary key stops working",
+    "Queries become impossible",
+    "Enrolments can no longer be deleted",
+    "Redundancy: the title must be updated in many rows, and any missed row leaves the data inconsistent (an update anomaly)"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 14,
+   "topic": "Composite uniqueness",
+   "scenario": "A student was accidentally enrolled twice in DBA401.",
+   "question": "Which constraint prevents this in future?",
+   "options": [
+    "UNIQUE (student_id, course_code)",
+    "UNIQUE (student_id)",
+    "CHECK (score > 0)",
+    "UNIQUE (course_code)"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 15,
+   "topic": "Transactions",
+   "scenario": "You run START TRANSACTION; UPDATE fees SET amount_ghs = 0 WHERE student_id = 10455; and then your Wi-Fi drops before you type COMMIT.",
+   "question": "What happens to the change?",
+   "options": [
+    "It is rolled back when the session ends, because it was never committed",
+    "Half of it is saved",
+    "The fees table is locked forever",
+    "It is saved, because the UPDATE finished"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 16,
+   "topic": "Backups",
+   "scenario": "The DBA backs up the busy InnoDB campusdb with mysqldump --single-transaction.",
+   "question": "What does --single-transaction give?",
+   "options": [
+    "It backs up a single table",
+    "A consistent snapshot of the data without locking the tables for writers",
+    "It encrypts the dump",
+    "It compresses the dump"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 17,
+   "topic": "Restore",
+   "scenario": "You have campusdb_backup.sql (made with mysqldump) and need to load it into the campusdb database from the Linux prompt.",
+   "question": "Which command restores it?",
+   "options": [
+    "mysqldump -u root -p campusdb < campusdb_backup.sql",
+    "mysql -u root -p campusdb > campusdb_backup.sql",
+    "mysql -u root -p campusdb < campusdb_backup.sql",
+    "cp campusdb_backup.sql /var/lib/mysql/"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 18,
+   "topic": "Exploring",
+   "scenario": "A new DBA wants to see the columns, data types and keys of the fees table.",
+   "question": "Which command shows this?",
+   "options": [
+    "SELECT * FROM fees;",
+    "SHOW DATABASES;",
+    "DESCRIBE fees;",
+    "SHOW PROCESSLIST;"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 19,
+   "topic": "Server settings",
+   "scenario": "A DBA edits max_connections in mysqld.cnf, saves the file, and SHOW VARIABLES LIKE 'max_connections'; still shows the old value.",
+   "question": "Why?",
+   "options": [
+    "SHOW VARIABLES only shows defaults",
+    "The file is in the wrong format",
+    "max_connections can't be changed",
+    "The settings file is only read when the server starts; restart MySQL (or change it live with SET PERSIST)"
+   ],
+   "fixed_order": false
+  },
+  {
+   "n": 20,
+   "topic": "Indexes",
+   "scenario": "After the student records grow to 2 million rows, searching by last_name takes several seconds.",
+   "question": "What is the best first fix?",
+   "options": [
+    "Buy more disk space",
+    "Delete old students",
+    "Change last_name to INT",
+    "Create an index on students(last_name)"
+   ],
+   "fixed_order": false
+  }
+ ]
+}
